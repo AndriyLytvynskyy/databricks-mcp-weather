@@ -2,6 +2,14 @@
 
 A Databricks MCP server exposing weather-forecast tools, wired to a Databricks Agent Bricks agent that answers natural-language weather questions and makes simple predictions/recommendations.
 
+## Demo
+
+The Agent Bricks agent answering a natural-language weather question by calling the MCP tools:
+
+![Agent answering "Will it rain in Chicago tomorrow?" using the get_forecast tool](docs/demo-chicago-rain.png)
+
+More example queries (jacket recommendation, multi-city comparison) are in [Demo Queries & Expected Behavior](#demo-queries--expected-behavior).
+
 ## Architecture
 
 ```
@@ -160,12 +168,16 @@ Guidelines:
 **Expected answer:**
 > Based on tomorrow's forecast for Chicago, IL: there's a 65% chance of precipitation with ~4mm of rain expected. **Yes, bring an umbrella.** The high will be 28°C (82°F) with moderate winds. The recommendation engine flagged umbrella_needed=true because precipitation probability (65%) exceeds the 40% threshold.
 
+![Agent answering "Will it rain in Chicago tomorrow?" using the get_forecast tool](docs/demo-chicago-rain.png)
+
 ### Query 2: "Should I bring a jacket to Austin this weekend?"
 
 **Agent calls:** `get_forecast(location="Austin, TX", days=7)` then `get_travel_recommendation(location="Austin, TX", target_date="2026-08-15")`
 
 **Expected answer:**
 > For Austin, TX this weekend (Aug 15-16): highs around 38°C (100°F), lows around 24°C (75°F). No jacket needed — the lowest temperature is well above 12°C and winds are moderate (15 km/h). You'll want sunscreen, not a jacket! No umbrella needed either — precipitation probability is only 10%.
+
+![Agent answering "Should I bring a jacket to Austin this weekend?" using the get_travel_recommendation tool](docs/demo-austin-jacket.png)
 
 ### Query 3: "Compare the weather in Miami, Denver, and Seattle right now"
 
@@ -181,6 +193,8 @@ Guidelines:
 > | Seattle, WA | 19°C (66°F) | Overcast | 68% | 15 km/h |
 >
 > Miami is the warmest but also the most humid. Denver has the driest, clearest conditions. Seattle is significantly cooler with overcast skies.
+
+![Agent comparing current weather across Miami, Denver, and Seattle using the compare_weather tool](docs/demo-compare-cities.png)
 
 ## Local Development
 
