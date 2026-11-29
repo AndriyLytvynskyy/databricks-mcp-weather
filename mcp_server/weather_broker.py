@@ -14,7 +14,6 @@ APIs used:
 """
 
 import logging
-from datetime import date, datetime, timezone
 
 import requests
 
