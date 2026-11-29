@@ -21,13 +21,12 @@ Run locally:
     python weather_mcp_server.py
 """
 
-import os
 import logging
-from datetime import date, datetime
-
-from fastmcp import FastMCP
+import os
+from datetime import date
 
 import weather_broker
+from fastmcp import FastMCP
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("weather-mcp-server")
@@ -275,6 +274,7 @@ def compare_weather(locations: list[str]) -> dict:
                 "is_day": current["is_day"],
             })
         except Exception as e:
+            logger.exception(f"Failed to get weather for '{loc}' in comparison")
             errors.append({"location": loc, "error": str(e)})
 
     # Sort by temperature descending (warmest first)
@@ -292,5 +292,5 @@ def compare_weather(locations: list[str]) -> dict:
 if __name__ == "__main__":
     # Databricks Apps route external HTTP traffic to this port via app.yaml;
     # streamable-http is the transport Databricks' MCP client/gateway expects.
-    port = int(os.getenv("DATABRICKS_APP_PORT", os.getenv("PORT", 8000)))
+    port = int(os.getenv("DATABRICKS_APP_PORT", os.getenv("PORT", "8000")))
     mcp.run(transport="http", host="0.0.0.0", port=port)

@@ -87,7 +87,7 @@ databricks-mcp-weather/
 ### Prerequisites
 
 - Databricks CLI installed and authenticated (`databricks auth login`)
-- Python 3.10+
+- Python 3.11 (pinned via `.python-version`; with pyenv: `pyenv install 3.11.13` if needed — pyenv picks it up automatically in this repo)
 
 ### 1. Sync to Databricks Workspace
 
@@ -198,9 +198,10 @@ Guidelines:
 
 ## Local Development
 
-Run the MCP server locally for testing:
+Run the MCP server locally for testing (Python 3.11):
 
 ```bash
+python --version   # should print Python 3.11.x
 cd mcp_server
 pip install -r requirements.txt
 python weather_mcp_server.py
