@@ -52,6 +52,14 @@ def test_weather_mcp_url_from_env(monkeypatch):
         mcps.weather_mcp_url.cache_clear()
 
 
+def test_system_prompt_requires_fresh_dates_and_full_weekend():
+    from agent.agent import SYSTEM_PROMPT
+
+    assert "every turn" in SYSTEM_PROMPT
+    assert "Never reuse" in SYSTEM_PROMPT
+    assert "both Saturday and Sunday" in SYSTEM_PROMPT
+
+
 def test_system_prompt_names_every_weather_tool():
     from agent.agent import SYSTEM_PROMPT
 
