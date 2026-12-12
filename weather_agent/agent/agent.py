@@ -6,12 +6,13 @@ from typing import Any
 from databricks.sdk import WorkspaceClient
 from databricks_langchain import ChatDatabricks
 from langchain.agents import create_agent
-from langchain.agents.middleware import HumanInTheLoopMiddleware
+from langchain.agents.middleware import HumanInTheLoopMiddleware, ModelRequest, dynamic_prompt
 from langchain.agents.middleware.human_in_the_loop import HITLResponse
 from langgraph.types import Command
 from pydantic import TypeAdapter, ValidationError
 
 from agent.mcps import build_mcp_servers
+from agent.tools.sample_tool import current_time_text
 
 # Importing the tools package auto-registers every tool module.
 from agent.tools import all_tools
@@ -58,10 +59,12 @@ weather-forecast MCP tools available to you.
 Guidelines:
 - Always call get_current_weather or get_forecast to ground your answers in
   real data. Never guess or make up weather information.
-- Call get_current_time at the start of every turn that involves dates or
-  relative days ("today", "tomorrow", "Sunday", "this weekend"). Never reuse
-  a date, time or weekday from earlier in the conversation: it may be stale.
-- Never work out a weekday yourself; take it from get_current_time.
+- The current UTC date, time and weekday are given at the end of these
+  instructions and are refreshed on every turn. Use them to resolve "today",
+  "tomorrow", "Sunday" or "this weekend". Never reuse a date, time or weekday
+  from earlier in the conversation: it may be stale.
+- Never work out a weekday yourself; take it from the current date below or
+  from get_current_time.
 - "This weekend" means both Saturday and Sunday. Cover both days, and request
   enough forecast days to reach Sunday.
 - For "should I bring X?" or travel planning questions, use
@@ -75,6 +78,17 @@ Guidelines:
 - If an API call fails, say so honestly rather than guessing.
 - You can only provide forecasts up to 16 days ahead. If asked about
   further out, explain this limitation."""
+
+
+def system_prompt() -> str:
+    """The weather instructions plus the current date, computed fresh for each model call."""
+    return f"{SYSTEM_PROMPT}\n\nCurrent date and time: {current_time_text()}"
+
+
+@dynamic_prompt
+def _fresh_date_prompt(request: ModelRequest) -> str:
+    # Rebuilt before every model call, so a long-running chat session never sees a stale date.
+    return system_prompt()
 
 
 class _RoutedChatDatabricks(ChatDatabricks):
@@ -154,9 +168,9 @@ async def create_agent_graph(
         *genie_tools(workspace_client_for=workspace_client_for),
         *mcp,
     ]
-    middleware = (
-        [HumanInTheLoopMiddleware(interrupt_on=REQUIRE_APPROVAL)] if REQUIRE_APPROVAL else []
-    )
+    middleware = [_fresh_date_prompt]
+    if REQUIRE_APPROVAL:
+        middleware.append(HumanInTheLoopMiddleware(interrupt_on=REQUIRE_APPROVAL))
     endpoint = model or MODEL
     return create_agent(
         # use_ai_gateway routes to the Unity Catalog AI Gateway (`<host>/ai-gateway/mlflow/v1`), so
@@ -165,7 +179,6 @@ async def create_agent_graph(
             endpoint=endpoint, workspace_client=_app_workspace_client(), use_ai_gateway=True
         ),
         tools=tools,
-        system_prompt=SYSTEM_PROMPT,
         middleware=middleware,
         checkpointer=checkpointer(),
     )

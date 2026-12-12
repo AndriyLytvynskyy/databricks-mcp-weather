@@ -60,6 +60,23 @@ def test_system_prompt_requires_fresh_dates_and_full_weekend():
     assert "both Saturday and Sunday" in SYSTEM_PROMPT
 
 
+def test_system_prompt_ends_with_fresh_current_date(monkeypatch):
+    from agent import agent as agent_module
+
+    monkeypatch.setattr(agent_module, "current_time_text", lambda: "2026-12-13T08:00:00 UTC (Sunday)")
+    prompt = agent_module.system_prompt()
+    assert prompt.startswith(agent_module.SYSTEM_PROMPT)
+    assert prompt.endswith("Current date and time: 2026-12-13T08:00:00 UTC (Sunday)")
+
+
+def test_fresh_date_prompt_is_registered_as_middleware():
+    from langchain.agents.middleware import AgentMiddleware
+
+    from agent.agent import _fresh_date_prompt
+
+    assert isinstance(_fresh_date_prompt, AgentMiddleware)
+
+
 def test_system_prompt_names_every_weather_tool():
     from agent.agent import SYSTEM_PROMPT
 
