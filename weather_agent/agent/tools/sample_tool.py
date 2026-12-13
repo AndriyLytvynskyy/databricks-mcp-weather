@@ -9,6 +9,12 @@ from datetime import UTC, datetime
 from langchain_core.tools import tool
 
 
+def current_time_text() -> str:
+    """The current UTC date, time and weekday, e.g. ``2026-12-12T19:49:49 UTC (Saturday)``."""
+    now = datetime.now(UTC)
+    return f"{now.strftime('%Y-%m-%dT%H:%M:%S')} UTC ({now.strftime('%A')})"
+
+
 @tool
 def get_current_time() -> str:
     """Get the current date, time and weekday in UTC.
@@ -16,5 +22,4 @@ def get_current_time() -> str:
     Use this to resolve relative dates such as "tomorrow" or "this weekend" before
     calling a forecast tool. Never work out the weekday yourself.
     """
-    now = datetime.now(UTC)
-    return f"{now.strftime('%Y-%m-%dT%H:%M:%S')} UTC ({now.strftime('%A')})"
+    return current_time_text()
