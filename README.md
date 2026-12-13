@@ -127,9 +127,9 @@ tools by calling the MCP server's `/mcp` endpoint directly (see `weather_agent/a
 brew install uv
 uv tool install --python 3.12 databricks-agentbricks
 
-# sign in to the course workspace under its own profile name
-databricks auth login --host https://dbc-df85a555-c0c9.cloud.databricks.com --profile weather-course
-agentbricks login --profile weather-course
+# sign in to your workspace under its own profile name
+databricks auth login --host https://<your-workspace-url> --profile weather
+agentbricks login --profile weather
 
 cd weather_agent
 agentbricks dev            # optional: chat locally at http://localhost:8000
