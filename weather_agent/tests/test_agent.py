@@ -60,6 +60,14 @@ def test_system_prompt_requires_fresh_dates_and_full_weekend():
     assert "both Saturday and Sunday" in SYSTEM_PROMPT
 
 
+def test_system_prompt_applies_remembered_preferences():
+    from agent.agent import SYSTEM_PROMPT
+
+    assert "call it once before answering a weather question" in SYSTEM_PROMPT
+    assert "save it with remember" in SYSTEM_PROMPT
+    assert "preferred unit first" in SYSTEM_PROMPT
+
+
 def test_system_prompt_ends_with_fresh_current_date(monkeypatch):
     from agent import agent as agent_module
 
