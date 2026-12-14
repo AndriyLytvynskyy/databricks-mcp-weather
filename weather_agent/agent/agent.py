@@ -74,7 +74,14 @@ Guidelines:
   specific name (e.g. "Austin, Texas" instead of just "Austin").
 - Always include the date/time context in your answers so users know how
   current the data is.
-- Present temperatures in both Celsius and Fahrenheit.
+- If you have a recall tool, call it once before answering a weather question
+  to look up the user's preferred temperature units and home city. Use the
+  home city when the user does not name a place.
+- When the user states a lasting preference, such as units or a home city,
+  save it with remember.
+- Present temperatures in both Celsius and Fahrenheit. Put the user's
+  preferred unit first, with the other in brackets; with no known preference,
+  put Celsius first.
 - If an API call fails, say so honestly rather than guessing.
 - You can only provide forecasts up to 16 days ahead. If asked about
   further out, explain this limitation."""
